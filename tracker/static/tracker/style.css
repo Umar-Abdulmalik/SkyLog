@@ -538,3 +538,12 @@ tr.overdue:hover { background: var(--alert-bg); filter: brightness(.97); }
   .map-layout:fullscreen .map, .map-layout.is-expanded .map { height: 58vh; min-height: 320px; }
   .map-layout:fullscreen .map-side, .map-layout.is-expanded .map-side { max-height: none; }
 }
+
+/* Jump-to-region buttons */
+.jump-buttons { display: flex; flex-wrap: wrap; gap: .5rem; }
+.chip-btn {
+  font: inherit; font-size: .9rem; font-weight: 600; cursor: pointer; color: var(--ink);
+  padding: .35rem .9rem; border-radius: 999px; border: 1px solid var(--line); background: var(--soft);
+  transition: background-color .2s, border-color .2s, transform .2s;
+}
+.chip-btn:hover { border-color: var(--focus); transform: translateY(-1px); }

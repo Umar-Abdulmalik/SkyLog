@@ -464,6 +464,17 @@ class FeedEndpointTests(TestCase):
         response = self.client.get(reverse("live_map"))
         self.assertContains(response, 'id="map"')
 
+    def test_pages_let_the_browser_tell_map_servers_which_site_is_asking(self):
+        # OpenStreetMap blocks tile requests that carry no Referer, and Django's
+        # old default ("same-origin") stopped the browser from sending one.
+        response = self.client.get(reverse("live_map"))
+        self.assertEqual(response["Referrer-Policy"], "strict-origin-when-cross-origin")
+
+    def test_map_page_offers_quick_jumps_to_busy_regions(self):
+        response = self.client.get(reverse("live_map"))
+        self.assertContains(response, "Jump to a region")
+        self.assertContains(response, "data-jump-lat")
+
     def test_diagnostics_are_for_staff_only(self):
         self.assertEqual(self.client.get(reverse("aircraft_diagnostics")).status_code, 403)
         user = get_user_model().objects.create_user("visitor", password="pass12345")

@@ -24,7 +24,9 @@
   var map = L.map(mapEl, { worldCopyJump: true, minZoom: 4, maxZoom: 12 }).setView(centre, startZoom);
   L.tileLayer(mapEl.getAttribute("data-tiles"), {
     maxZoom: 12,
-    attribution: mapEl.getAttribute("data-attribution")
+    attribution: mapEl.getAttribute("data-attribution"),
+    // Tile servers must be told which site is asking (OpenStreetMap blocks requests without it)
+    referrerPolicy: "strict-origin-when-cross-origin"
   }).addTo(map);
 
   window.skylogMap = map;
@@ -331,6 +333,9 @@
         sync(result.body);
         renderFleet(result.body.fleet);
         renderStatus();
+        if (status.source === "live" && status.count === 0) {
+          showNote("No aircraft are being reported in this view right now. The data comes from volunteer receivers, so coverage is thinner in some regions. Try a busier area from \u201cJump to a region\u201d.");
+        }
       })
       .catch(function (error) {
         if (error.name === "AbortError") { return; }
@@ -356,6 +361,16 @@
     });
     if (found) { select(found, true); }
     else { findMsg.textContent = "No aircraft matching \u201c" + findInput.value.trim() + "\u201d in this area. Try zooming out or moving the map."; }
+  });
+
+  /* ---------- jump to a region ---------- */
+
+  Array.prototype.forEach.call(document.querySelectorAll("[data-jump-lat]"), function (button) {
+    button.addEventListener("click", function () {
+      var target = [num(button.getAttribute("data-jump-lat")), num(button.getAttribute("data-jump-lon"))];
+      var zoom = parseInt(button.getAttribute("data-jump-zoom"), 10);
+      if (reduce) { map.setView(target, zoom); } else { map.flyTo(target, zoom, { duration: 1.2 }); }
+    });
   });
 
   /* ---------- events ---------- */

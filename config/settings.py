@@ -194,3 +194,9 @@ CACHES = {
         "LOCATION": BASE_DIR / "cache",
     }
 }
+
+
+# Map tile servers (OpenStreetMap's included) require the browser to say which
+# website a tile request came from. Django's default hides that, which gets the
+# map blocked, so only the site's address (never the page path) is sent.
+SECURE_REFERRER_POLICY = "strict-origin-when-cross-origin"
